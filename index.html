@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-br">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abrir Quick Gestão</title>
+<script>
+(function () {
+  var ua = navigator.userAgent || "";
+  var isAndroid = /Android/i.test(ua);
+  var isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+  var PLAY = "https://play.google.com/store/apps/details?id=com.quickgestao";
+  var APPSTORE = "https://apps.apple.com/br/app/quick-gest%C3%A3o/id1621512592";
+
+  // Se o fornecedor te passar o scheme do iOS (ex.: quickgestao://open), coloque aqui:
+  var IOS_SCHEME = ""; // ex.: "quickgestao://open"
+
+  var wentBackground = false;
+  function markHidden(){ wentBackground = true; }
+  document.addEventListener("visibilitychange", function(){ if (document.hidden) markHidden(); });
+  window.addEventListener("pagehide", markHidden);
+
+  function fallback(url){ if (!wentBackground) window.location.href = url; }
+
+  if (isAndroid) {
+    var intent = "intent://#Intent;package=com.quickgestao;S.browser_fallback_url=" +
+                 encodeURIComponent(PLAY) + ";end";
+    window.location.href = intent;
+    setTimeout(function(){ fallback(PLAY); }, 1200);
+  } else if (isIOS) {
+    if (IOS_SCHEME) {
+      var iframe = document.createElement("iframe");
+      iframe.style.display = "none";
+      iframe.src = IOS_SCHEME;
+      document.body.appendChild(iframe);
+      setTimeout(function(){ fallback(APPSTORE); }, 1200);
+    } else {
+      window.location.replace(APPSTORE);
+    }
+  } else {
+    window.location.replace(PLAY);
+  }
+})();
+</script>
+<body>Redirecionando…</body>
+</html>
